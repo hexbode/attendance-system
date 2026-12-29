@@ -1,1 +1,0 @@
-import{r as n}from"./_plugin-vue_export-helper-w-AQ4EeC.js";function o(r,a){return n.post("/auth/login",null,{params:{username:r,password:a}})}function u(r,a,s){return n.put("/auth/password",null,{params:{userId:r,oldPassword:a,newPassword:s}})}export{u as c,o as l};

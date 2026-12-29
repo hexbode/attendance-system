@@ -1,0 +1,25 @@
+# ===== 依赖与构建产物 =====
+node_modules/
+dist/
+target/
+*.class
+
+# ===== 私钥 / 证书（禁止提交）=====
+*.key
+*.pem
+*.p12
+*.jks
+*.keystore
+id_rsa*
+
+# ===== 编辑器 / 系统文件 =====
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ===== 日志与临时文件 =====
+*.log
+logs/
+.screenshots/
