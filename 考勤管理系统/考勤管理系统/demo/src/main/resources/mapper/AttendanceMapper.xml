@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.mapper.AttendanceMapper">
+    <!-- 1. 定义 resultMap -->
+    <resultMap id="AttendanceWithEmployeeMap" type="Attendance">
+        <!-- 主键映射 -->
+        <id property="attId" column="att_id"/>
+        <!-- 普通字段映射 (Attendance 表) -->
+        <result property="empId" column="emp_id"/>
+        <result property="attDate" column="att_date"/>
+        <result property="clockInTime" column="clock_in_time"/>
+        <result property="clockOutTime" column="clock_out_time"/>
+        <result property="attStatus" column="att_status"/>
+        <result property="attDesc" column="att_desc"/>
+        <result property="recordId" column="record_id"/>
+        <result property="recordHash" column="record_hash"/>
+        <result property="txHash" column="tx_hash"/>
+        <result property="blockNumber" column="block_number"/>
+        <result property="chainStatus" column="chain_status"/>
+        <result property="chainTime" column="chain_time"/>
+        <!-- 2. 关联映射 (Employee 表) -->
+        <!-- property: Attendance 类中的属性名 -->
+        <!-- javaType: 关联对象的类型 -->
+        <association property="employee" javaType="Employee">
+            <id property="empId" column="emp_id"/>
+            <result property="empNo" column="emp_no"/>
+            <result property="empName" column="emp_name"/>
+            <result property="sex" column="sex"/>
+            <result property="phone" column="phone"/>
+            <result property="deptId" column="dept_id"/>
+            <result property="entryDate" column="entry_date"/>
+            <result property="remark" column="remark"/>
+        </association>
+    </resultMap>
+
+    <!-- 3. 修改查询语句 -->
+    <!-- 使用 LEFT JOIN 确保即使没有匹配到员工信息，考勤记录也能查出来（视业务需求而定，也可用 INNER JOIN） -->
+    <select id="selectById" resultMap="AttendanceWithEmployeeMap">
+        SELECT
+            a.*,
+            e.emp_no,
+            e.emp_name,
+            e.sex,
+            e.phone,
+            e.dept_id,
+            e.entry_date,
+            e.remark
+        FROM attendance a
+                 LEFT JOIN employee e ON a.emp_id = e.emp_id
+        WHERE a.att_id = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="AttendanceWithEmployeeMap">
+        SELECT
+        a.*,
+        e.emp_no,
+        e.emp_name,
+        e.sex,
+        e.phone,
+        e.dept_id,
+        e.entry_date,
+        e.remark
+        FROM attendance a
+        LEFT JOIN employee e ON a.emp_id = e.emp_id
+        <where>
+            <!-- 1. 员工ID精确匹配 -->
+            <if test="empId != null">
+                AND a.emp_id = #{empId}
+            </if>
+            <!-- 2. 考勤日期查询 -->
+            <if test="attDate != null and attDate != ''">
+                AND a.att_date= #{attDate}
+            </if>
+            <!-- 3. 考勤状态筛选 -->
+            <if test="attStatus != null">
+                AND a.att_status = #{attStatus}
+            </if>
+        </where>
+        ORDER BY a.att_date DESC, a.att_id DESC
+    </select>
+
+
+    <insert id="insert"  parameterType="Attendance" useGeneratedKeys="true" keyProperty="attId" keyColumn="att_id">
+        INSERT INTO `attendance`
+        ( `emp_id`, `att_date`, `clock_in_time`, `clock_out_time`, `att_status`, `att_desc`)
+        VALUES
+        ( #{empId}, #{attDate}, #{clockInTime},  #{clockOutTime},  #{attStatus},  #{attDesc});
+    </insert>
+
+    <update id="update" parameterType="Attendance">
+        UPDATE `attendance`
+        <set>
+            <if test="empId != null ">
+                `emp_id` = #{empId},
+            </if>
+            <if test="attDate != null and attDate != ''">
+                `att_date` = #{attDate},
+            </if>
+            <if test="clockInTime != null and clockInTime != ''">
+                `clock_in_time` = #{clockInTime},
+            </if>
+            <if test="clockOutTime != null and clockOutTime != ''">
+                `clock_out_time` = #{clockOutTime},
+            </if>
+            <if test="attStatus != null">
+                `att_status` = #{attStatus},
+            </if>
+            <if test="attDesc != null and attDesc != ''">
+                `att_desc` = #{attDesc},
+            </if>
+            <if test="recordId != null">
+                `record_id` = #{recordId},
+            </if>
+            <if test="recordHash != null and recordHash != ''">
+                `record_hash` = #{recordHash},
+            </if>
+            <if test="txHash != null and txHash != ''">
+                `tx_hash` = #{txHash},
+            </if>
+            <if test="blockNumber != null">
+                `block_number` = #{blockNumber},
+            </if>
+            <if test="chainStatus != null">
+                `chain_status` = #{chainStatus},
+            </if>
+            <if test="chainTime != null">
+                `chain_time` = #{chainTime},
+            </if>
+        </set>
+        WHERE `att_id` = #{attId}
+    </update>
+
+
+    <delete id="deleteById" >
+        delete from attendance where att_id = #{id}
+    </delete>
+
+
+    <!-- 员工端：查询某员工某一天有没有考勤记录（打卡前先判断今天是否已签到 / 已签退） -->
+    <select id="selectByEmpAndDate" resultMap="AttendanceWithEmployeeMap">
+        SELECT
+            a.*,
+            e.emp_no,
+            e.emp_name,
+            e.sex,
+            e.phone,
+            e.dept_id,
+            e.entry_date,
+            e.remark
+        FROM attendance a
+                 LEFT JOIN employee e ON a.emp_id = e.emp_id
+        WHERE a.emp_id = #{empId}
+          AND a.att_date = #{attDate}
+        ORDER BY a.att_id DESC
+        LIMIT 1
+    </select>
+
+    <!-- 员工端：按月份查询某员工的考勤列表，链上状态、交易哈希等字段一并返回 -->
+    <select id="selectByEmpAndMonth" resultMap="AttendanceWithEmployeeMap">
+        SELECT
+            a.*,
+            e.emp_no,
+            e.emp_name,
+            e.sex,
+            e.phone,
+            e.dept_id,
+            e.entry_date,
+            e.remark
+        FROM attendance a
+                 LEFT JOIN employee e ON a.emp_id = e.emp_id
+        WHERE a.emp_id = #{empId}
+          AND DATE_FORMAT(a.att_date, '%Y-%m') = #{month}
+        ORDER BY a.att_date DESC, a.att_id DESC
+    </select>
+
+    <select id="selectMonthlyDailyStats" resultType="com.example.demo.vo.AttendanceStatVO">
+        SELECT
+            DATE_FORMAT(a.att_date, '%Y-%m-%d') AS date,
+            SUM(CASE WHEN a.att_status = 0 THEN 1 ELSE 0 END) AS normal,
+            SUM(CASE WHEN a.att_status = 1 THEN 1 ELSE 0 END) AS late,
+            SUM(CASE WHEN a.att_status = 2 THEN 1 ELSE 0 END) AS early,
+            SUM(CASE WHEN a.att_status = 3 THEN 1 ELSE 0 END) AS absent,
+            ROUND(
+                SUM(CASE WHEN a.att_status IN (0, 1, 2) THEN 1 ELSE 0 END) * 100.0 /
+                NULLIF(COUNT(*), 0),
+            2) AS rate
+        FROM attendance a
+        WHERE DATE_FORMAT(a.att_date, '%Y-%m') = #{month}
+        GROUP BY DATE_FORMAT(a.att_date, '%Y-%m-%d')
+        ORDER BY date ASC
+    </select>
+
+</mapper>

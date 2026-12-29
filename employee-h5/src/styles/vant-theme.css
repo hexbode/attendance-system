@@ -1,0 +1,115 @@
+/* 全局主题：覆盖 Vant 4 的 CSS 变量，统一视觉 */
+:root {
+  --van-primary-color: #1989fa;
+  --van-success-color: #07c160;
+  --van-warning-color: #ff976a;
+  --van-danger-color: #ee0a24;
+  --van-text-color: #323233;
+  --van-background: #f7f8fa;
+  --van-radius-md: 10px;
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#app {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--van-background);
+  color: var(--van-text-color);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 页面容器：底部留出 Tabbar 高度 + 安全区 */
+.page {
+  min-height: 100%;
+  padding-bottom: calc(60px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.page--plain {
+  padding-bottom: 0;
+}
+
+/* 长哈希必须能换行，否则 66 位哈希会撑破卡片 */
+.hash-text {
+  font-family: Consolas, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.6;
+  word-break: break-all;
+  color: #323233;
+}
+
+/* 1px 细线：用 transform 实现，避免转 vw 后在高分屏上消失 */
+.hairline-bottom {
+  position: relative;
+}
+
+.hairline-bottom::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: #ebedf0;
+  transform: scaleY(0.5);
+}
+
+/* ---------- 全局通用小标签（打卡首页、考勤列表、详情页共用） ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.tag--green {
+  background: #e7f8ee;
+  color: #0a9f4e;
+}
+
+.tag--orange {
+  background: #fff3eb;
+  color: #e4702c;
+}
+
+.tag--red {
+  background: #feecee;
+  color: #d6132c;
+}
+
+.tag--gray {
+  background: #f2f3f5;
+  color: #7d7e80;
+}
+
+.tag--blue {
+  background: #e8f3fe;
+  color: #1677d2;
+}
+
+.tag .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* 小节标题：今日记录 / 账号与帮助 */
+.sec-title {
+  font-size: 12px;
+  color: #8a97a8;
+  margin: 16px 16px 7px;
+}

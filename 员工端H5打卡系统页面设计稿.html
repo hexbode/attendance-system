@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>员工端 H5 打卡系统 · 页面设计稿</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --blue: #1989FA;
+    --blue-d: #0F6FD1;
+    --green: #07C160;
+    --orange: #FF976A;
+    --red: #EE0A24;
+    --gray: #969799;
+    --line: #EBEDF0;
+    --bg: #F7F8FA;
+    --text: #323233;
+  }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #E9EDF3;
+    color: var(--text);
+    padding: 32px 24px 56px;
+  }
+  .page-head { max-width: 1240px; margin: 0 auto 26px; }
+  .page-head h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .5px; color: #1F3B63; }
+  .page-head p { margin: 0; font-size: 13px; color: #6B7785; line-height: 1.7; }
+  .page-head .tags { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .page-head .tags span {
+    font-size: 12px; padding: 3px 10px; border-radius: 20px;
+    background: #fff; color: #1F4E79; border: 1px solid #D6E0EE;
+  }
+  .board {
+    max-width: 1240px; margin: 0 auto;
+    display: flex; flex-wrap: wrap; gap: 26px; justify-content: flex-start;
+  }
+  .card { width: 375px; }
+  .card > .cap {
+    display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px 4px;
+  }
+  .cap b { font-size: 14px; color: #1F3B63; }
+  .cap i { font-style: normal; font-size: 11px; color: #8A97A8; font-family: Consolas, monospace; }
+  .phone {
+    width: 375px; height: 720px; background: var(--bg);
+    border-radius: 22px; border: 1px solid #D8DFE9;
+    box-shadow: 0 8px 24px rgba(31, 59, 99, .10);
+    overflow: hidden; position: relative; display: flex; flex-direction: column;
+  }
+  .screen { flex: 1; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+
+  /* ---------- 通用 ---------- */
+  .navbar {
+    height: 46px; display: flex; align-items: center; justify-content: center;
+    background: #fff; font-size: 16px; font-weight: 600; position: relative;
+    border-bottom: 1px solid var(--line); flex: none;
+  }
+  .navbar .back {
+    position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+    font-size: 18px; color: #323233; line-height: 1;
+  }
+  .pad { padding: 12px; }
+  .cell-group { background: #fff; border-radius: 10px; overflow: hidden; }
+  .cell {
+    display: flex; align-items: center; gap: 8px;
+    padding: 11px 14px; background: #fff; font-size: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .cell:last-child { border-bottom: none; }
+  .cell .k { color: #646566; }
+  .cell .v { margin-left: auto; color: #323233; font-weight: 500; }
+  .cell .arrow { color: #C8C9CC; margin-left: 4px; font-size: 13px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 1px 7px; border-radius: 4px; font-size: 11px; line-height: 18px;
+  }
+  .tag.green { background: #E7F8EE; color: #0A9F4E; }
+  .tag.orange { background: #FFF3EB; color: #E4702C; }
+  .tag.red { background: #FEECEE; color: #D6132C; }
+  .tag.gray { background: #F2F3F5; color: #7D7E80; }
+  .tag.blue { background: #E8F3FE; color: #1677D2; }
+  .dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+  /* ---------- P1 登录 ---------- */
+  .login-wrap { flex: 1; padding: 0 24px; display: flex; flex-direction: column; }
+  .logo {
+    width: 72px; height: 72px; border-radius: 20px; margin: 66px auto 16px;
+    background: linear-gradient(140deg, #3FA9FF, #1989FA 55%, #0F6FD1);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 10px 22px rgba(25, 137, 250, .28);
+  }
+  .logo svg { width: 38px; height: 38px; }
+  .login-title { text-align: center; font-size: 19px; font-weight: 700; letter-spacing: .5px; }
+  .login-sub { text-align: center; font-size: 12px; color: var(--gray); margin: 6px 0 30px; }
+  .field {
+    height: 48px; background: #fff; border-radius: 8px; display: flex; align-items: center;
+    gap: 9px; padding: 0 14px; margin-bottom: 12px; border: 1px solid #E7E9EC;
+  }
+  .field.focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(25,137,250,.08); }
+  .field svg { width: 17px; height: 17px; flex: none; opacity: .55; }
+  .field .txt { font-size: 14px; color: #C8C9CC; }
+  .field .txt.on { color: #323233; letter-spacing: 1px; }
+  .field .eye { margin-left: auto; opacity: .45; }
+  .row-switch {
+    display: flex; align-items: center; font-size: 13px; color: #646566;
+    margin: 4px 2px 22px;
+  }
+  .switch {
+    margin-left: auto; width: 40px; height: 22px; border-radius: 11px;
+    background: var(--blue); position: relative;
+  }
+  .switch::after {
+    content: ""; position: absolute; right: 2px; top: 2px; width: 18px; height: 18px;
+    background: #fff; border-radius: 50%;
+  }
+  .btn-primary {
+    height: 48px; border-radius: 8px; background: var(--blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 600; letter-spacing: 2px;
+    box-shadow: 0 6px 14px rgba(25, 137, 250, .26);
+  }
+  .version { text-align: center; font-size: 11px; color: #B9BEC6; margin-top: auto; padding: 18px 0 26px; }
+
+  /* ---------- P2 打卡 ---------- */
+  .home-top { padding: 16px 16px 0; flex: none; }
+  .greet { font-size: 16px; font-weight: 700; }
+  .greet-date { font-size: 11px; color: var(--gray); margin-top: 3px; }
+  .punch-card {
+    margin: 12px 16px 0; border-radius: 14px; padding: 18px 16px 20px;
+    background: linear-gradient(150deg, #2C8FF5 0%, #1989FA 45%, #6BB6FF 100%);
+    color: #fff; position: relative; overflow: hidden; flex: none;
+    box-shadow: 0 10px 22px rgba(25, 137, 250, .25);
+  }
+  .punch-card::before {
+    content: ""; position: absolute; width: 190px; height: 190px; border-radius: 50%;
+    right: -70px; top: -90px; background: rgba(255,255,255,.10);
+  }
+  .punch-card::after {
+    content: ""; position: absolute; width: 120px; height: 120px; border-radius: 50%;
+    left: -50px; bottom: -70px; background: rgba(255,255,255,.08);
+  }
+  .pc-status { display: flex; justify-content: center; }
+  .pc-status .tag { background: rgba(255,255,255,.22); color: #fff; font-size: 11px; }
+  .pc-clock {
+    text-align: center; font-size: 40px; font-weight: 700; letter-spacing: 1px;
+    font-variant-numeric: tabular-nums; margin: 8px 0 2px; position: relative; z-index: 1;
+  }
+  .pc-hint { text-align: center; font-size: 11px; opacity: .85; margin-bottom: 14px; }
+  .punch-btn {
+    width: 118px; height: 118px; border-radius: 50%; margin: 0 auto;
+    background: rgba(255,255,255,.16); border: 3px solid rgba(255,255,255,.9);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; z-index: 1; cursor: pointer; transition: transform .12s;
+  }
+  .punch-btn:active { transform: scale(.96); }
+  .punch-btn .t { font-size: 22px; font-weight: 700; letter-spacing: 2px; }
+  .punch-btn .s { font-size: 10px; opacity: .85; margin-top: 2px; }
+  .sec-title { font-size: 12px; color: #8A97A8; margin: 16px 16px 7px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px; }
+  .quick {
+    background: #fff; border-radius: 10px; padding: 12px; display: flex;
+    align-items: center; gap: 9px; font-size: 13px;
+  }
+  .quick .ico {
+    width: 30px; height: 30px; border-radius: 9px; background: #E8F3FE;
+    display: flex; align-items: center; justify-content: center; flex: none;
+  }
+  .quick .ico svg { width: 16px; height: 16px; }
+  .quick small { display: block; font-size: 10px; color: #A5ADBA; margin-top: 1px; }
+
+  /* ---------- Tabbar ---------- */
+  .tabbar {
+    height: 54px; background: #fff; border-top: 1px solid var(--line);
+    display: flex; flex: none; padding-bottom: 6px;
+  }
+  .tabbar div {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 2px; font-size: 10px; color: #7D7E80;
+  }
+  .tabbar div svg { width: 19px; height: 19px; }
+  .tabbar div.on { color: var(--blue); }
+
+  /* ---------- P3 记录 ---------- */
+  .month-bar {
+    display: flex; align-items: center; justify-content: center; gap: 18px;
+    padding: 10px 0 8px; background: #fff; font-size: 14px; font-weight: 600;
+  }
+  .month-bar .ar { color: #969799; font-size: 15px; }
+  .stat-row {
+    display: flex; background: #fff; padding: 4px 0 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .stat-row div { flex: 1; text-align: center; }
+  .stat-row b { display: block; font-size: 20px; font-weight: 700; }
+  .stat-row span { font-size: 10px; color: #969799; }
+  .stat-row .c1 b { color: #0A9F4E; }
+  .stat-row .c2 b { color: #E4702C; }
+  .stat-row .c3 b { color: #D6132C; }
+  .tabs { display: flex; background: #fff; border-bottom: 1px solid var(--line); }
+  .tabs span {
+    flex: 1; text-align: center; font-size: 13px; padding: 10px 0; color: #646566;
+    position: relative;
+  }
+  .tabs span.on { color: var(--blue); font-weight: 600; }
+  .tabs span.on::after {
+    content: ""; position: absolute; left: 50%; transform: translateX(-50%);
+    bottom: 0; width: 22px; height: 2px; background: var(--blue); border-radius: 2px;
+  }
+  .rec-list { flex: 1; overflow: hidden; }
+  .rec {
+    display: flex; align-items: center; padding: 11px 14px; background: #fff;
+    border-bottom: 1px solid var(--line);
+  }
+  .rec .d { width: 58px; flex: none; }
+  .rec .d b { font-size: 15px; font-weight: 700; }
+  .rec .d span { display: block; font-size: 10px; color: #A5ADBA; }
+  .rec .mid { flex: 1; font-size: 11px; color: #646566; line-height: 1.7; }
+  .rec .mid em { font-style: normal; color: #323233; font-variant-numeric: tabular-nums; }
+  .rec .right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+
+  /* ---------- P4 详情 ---------- */
+  .sec {
+    margin: 12px 12px 0; background: #fff; border-radius: 10px; overflow: hidden;
+    flex: none;
+  }
+  .dense .cell { padding: 8px 14px; }
+  .dense .sec-h { padding: 8px 14px 4px; }
+  .dense .cell { font-size: 13px; }
+  .dense .hash { font-size: 10.5px; }
+  .sec-h {
+    font-size: 12px; color: #8A97A8; padding: 10px 14px 6px; background: #fff;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .sec-h b { color: #1F3B63; font-size: 12px; }
+  .hash {
+    font-family: Consolas, monospace; font-size: 11px; word-break: break-all;
+    line-height: 1.55; color: #323233;
+  }
+  .copy {
+    margin-left: auto; font-size: 11px; color: var(--blue);
+    border: 1px solid #CFE3FA; border-radius: 4px; padding: 0 6px; line-height: 17px;
+  }
+  .verify-box { margin: 14px 12px 0; flex: none; }
+  .verify-btn {
+    height: 44px; border-radius: 8px; background: var(--blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; font-weight: 600; box-shadow: 0 6px 14px rgba(25,137,250,.24);
+  }
+  .verify-res {
+    margin-top: 10px; border-radius: 8px; padding: 11px 12px; font-size: 12px;
+    background: #E7F8EE; color: #0A9F4E; display: flex; gap: 7px; align-items: flex-start;
+    line-height: 1.6;
+  }
+  .verify-res svg { width: 15px; height: 15px; flex: none; margin-top: 1px; }
+  .verify-res b { display: block; font-size: 13px; margin-bottom: 1px; }
+
+  /* ---------- P5 我的 ---------- */
+  .me-head {
+    padding: 20px 16px 22px; color: #fff;
+    background: linear-gradient(150deg, #2C8FF5, #1989FA 60%, #6BB6FF);
+  }
+  .me-head .row { display: flex; align-items: center; gap: 12px; }
+  .avatar {
+    width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.25);
+    border: 2px solid rgba(255,255,255,.7); display: flex; align-items: center;
+    justify-content: center; font-size: 20px; font-weight: 700;
+  }
+  .me-head .nm { font-size: 17px; font-weight: 700; }
+  .me-head .sub { font-size: 11px; opacity: .9; margin-top: 3px; }
+  .me-stat {
+    margin: -12px 12px 0; background: #fff; border-radius: 10px; display: flex;
+    padding: 12px 0; box-shadow: 0 4px 12px rgba(31,59,99,.07); position: relative;
+  }
+  .me-stat div { flex: 1; text-align: center; }
+  .me-stat b { display: block; font-size: 18px; }
+  .me-stat span { font-size: 10px; color: #969799; }
+  .logout {
+    margin: 16px 12px; height: 44px; border-radius: 8px; background: #fff;
+    border: 1px solid #F3C2C8; color: var(--red); display: flex;
+    align-items: center; justify-content: center; font-size: 14px; font-weight: 600;
+  }
+  .help-note {
+    margin: 0 14px; font-size: 10px; color: #A5ADBA; line-height: 1.7;
+  }
+  .tips {
+    margin: 8px 14px 0; font-size: 10px; color: #8A97A8; line-height: 1.6;
+    background: #FFF8E8; border: 1px solid #F6E2B3; border-radius: 6px; padding: 7px 9px;
+  }
+</style>
+</head>
+<body>
+
+<div class="page-head">
+  <h1>员工端 H5 打卡系统 · 页面设计稿</h1>
+  <p>375 × 812 设计稿（此处按 375 × 720 呈现，去掉状态栏与虚拟 Home 键）。共 6 个页面 + 1 个全局底部导航，对应实训周 5 个半天的任务一至任务四。配色与组件规格均取自 Vant 4 默认主题，开发时可直接对照实现。</p>
+  <div class="tags">
+    <span>Vue 3.5</span><span>Vite 5.4</span><span>Vant 4.9</span><span>vue-router 4</span><span>pinia</span><span>axios</span><span>postcss-px-to-viewport</span>
+  </div>
+</div>
+
+<div class="board">
+
+  <!-- ============ P1 登录 ============ -->
+  <div class="card">
+    <div class="cap"><b>P1　登录页</b><i>/login</i></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="login-wrap">
+          <div class="logo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+              <path d="M12 3l7 4v5c0 4.2-2.9 7.9-7 9-4.1-1.1-7-4.8-7-9V7l7-4z"/>
+              <path d="M9 12l2.2 2.2L15.5 10"/>
+            </svg>
+          </div>
+          <div class="login-title">区块链考勤存证</div>
+          <div class="login-sub">员工端 · 打卡与链上核验</div>
+
+          <div class="field focus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#323233" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-6 7.5-6s7.5 2.4 7.5 6"/></svg>
+            <span class="txt on">2026001</span>
+          </div>
+          <div class="field">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#323233" stroke-width="1.8"><rect x="4.5" y="10" width="15" height="10" rx="2.2"/><path d="M8 10V7.5a4 4 0 018 0V10"/></svg>
+            <span class="txt on">••••••</span>
+            <svg class="eye" viewBox="0 0 24 24" fill="none" stroke="#323233" stroke-width="1.8"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>
+          </div>
+          <div class="row-switch">记住工号<div class="switch"></div></div>
+          <div class="btn-primary">登 录</div>
+          <div class="tips">默认密码 123456；账号由人事在后台创建，员工端不提供注册。</div>
+          <div class="version">v1.0.0　·　FISCO BCOS 2.7.2</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ P2 打卡首页 ============ -->
+  <div class="card">
+    <div class="cap"><b>P2　打卡首页</b><i>/home</i></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="home-top">
+          <div class="greet">下午好，张伟</div>
+          <div class="greet-date">2026年12月22日　星期二　研发部</div>
+        </div>
+
+        <div class="punch-card">
+          <div class="pc-status"><span class="tag" id="pcTag">已签到 · 待存证</span></div>
+          <div class="pc-clock" id="pcClock">18:03:41</div>
+          <div class="pc-hint" id="pcHint">签到于 08:52:13　已工作 9 小时 11 分</div>
+          <div class="punch-btn" id="punchBtn">
+            <div class="t" id="punchT">签退</div>
+            <div class="s" id="punchS">签退后自动上链</div>
+          </div>
+        </div>
+
+        <div class="sec-title">今日记录</div>
+        <div class="cell-group" style="margin:0 16px">
+          <div class="cell"><span class="k">签到时间</span><span class="v">08:52:13</span></div>
+          <div class="cell"><span class="k">签退时间</span><span class="v" id="outTime">—</span></div>
+          <div class="cell"><span class="k">上链状态</span><span class="v" id="chainState"><span class="tag orange"><i class="dot"></i>待存证</span></span></div>
+        </div>
+
+        <div class="grid2" style="margin-top:12px">
+          <div class="quick">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#1989FA" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="15" rx="2.4"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/></svg></div>
+            <div>我的考勤<small>按月查看</small></div>
+          </div>
+          <div class="quick">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="#1989FA" stroke-width="1.8"><path d="M12 3l7 4v5c0 4.2-2.9 7.9-7 9-4.1-1.1-7-4.8-7-9V7l7-4z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg></div>
+            <div>链上核验<small>一键验真</small></div>
+          </div>
+        </div>
+
+        <div class="tabbar" style="margin-top:auto">
+          <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.9"/></svg>打卡</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4.5" width="16" height="15" rx="2.2"/><path d="M4 9.5h16M9 3v3M15 3v3"/></svg>记录</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20c0-3.5 3.2-5.8 7.2-5.8s7.2 2.3 7.2 5.8"/></svg>我的</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ P3 我的考勤 ============ -->
+  <div class="card">
+    <div class="cap"><b>P3　我的考勤</b><i>/records</i></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="navbar"><span class="back">‹</span>我的考勤</div>
+        <div class="month-bar"><span class="ar">‹</span>2026年12月<span class="ar">›</span></div>
+        <div class="stat-row">
+          <div class="c1"><b>18</b><span>出勤（天）</span></div>
+          <div class="c2"><b>2</b><span>迟到（次）</span></div>
+          <div class="c3"><b>1</b><span>缺卡（次）</span></div>
+        </div>
+        <div class="tabs">
+          <span class="on">全部</span><span>正常</span><span>迟到</span><span>缺卡</span>
+        </div>
+        <div class="rec-list">
+          <div class="rec">
+            <div class="d"><b>12-22</b><span>周二</span></div>
+            <div class="mid"><em>08:52:13</em> → <em>18:03:41</em><br>在岗 9 小时 11 分</div>
+            <div class="right"><span class="tag green"><i class="dot"></i>已上链</span><span class="tag gray">正常</span></div>
+          </div>
+          <div class="rec">
+            <div class="d"><b>12-21</b><span>周一</span></div>
+            <div class="mid"><em>09:12:40</em> → <em>18:20:05</em><br>在岗 9 小时 07 分</div>
+            <div class="right"><span class="tag green"><i class="dot"></i>已上链</span><span class="tag orange">迟到</span></div>
+          </div>
+          <div class="rec">
+            <div class="d"><b>12-20</b><span>周六</span></div>
+            <div class="mid" style="color:#C8C9CC">休息日　无打卡</div>
+            <div class="right"><span class="tag gray">休息</span></div>
+          </div>
+          <div class="rec">
+            <div class="d"><b>12-19</b><span>周五</span></div>
+            <div class="mid"><em>08:47:02</em> → <em>18:01:33</em><br>在岗 9 小时 14 分</div>
+            <div class="right"><span class="tag green"><i class="dot"></i>已上链</span><span class="tag gray">正常</span></div>
+          </div>
+          <div class="rec">
+            <div class="d"><b>12-18</b><span>周四</span></div>
+            <div class="mid"><em>08:55:19</em> → <em>—</em><br>未签退，由后台补链</div>
+            <div class="right"><span class="tag orange"><i class="dot"></i>缺签退</span><span class="tag red">缺卡</span></div>
+          </div>
+          <div class="rec">
+            <div class="d"><b>12-17</b><span>周三</span></div>
+            <div class="mid"><em>08:50:07</em> → <em>18:12:44</em><br>在岗 9 小时 22 分</div>
+            <div class="right"><span class="tag green"><i class="dot"></i>已上链</span><span class="tag gray">正常</span></div>
+          </div>
+          <div style="text-align:center;font-size:11px;color:#B9BEC6;padding:12px 0">没有更多了</div>
+        </div>
+        <div class="tabbar">
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.9"/></svg>打卡</div>
+          <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4.5" width="16" height="15" rx="2.2"/><path d="M4 9.5h16M9 3v3M15 3v3"/></svg>记录</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20c0-3.5 3.2-5.8 7.2-5.8s7.2 2.3 7.2 5.8"/></svg>我的</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ P4 记录详情 ============ -->
+  <div class="card">
+    <div class="cap"><b>P4　记录详情 · 链上核验</b><i>/records/:attId</i></div>
+    <div class="phone">
+      <div class="screen dense">
+        <div class="navbar"><span class="back">‹</span>考勤详情</div>
+
+        <div class="sec">
+          <div class="sec-h"><b>考勤信息</b></div>
+          <div class="cell"><span class="k">考勤日期</span><span class="v">2026-12-22</span></div>
+          <div class="cell"><span class="k">签到时间</span><span class="v">08:52:13</span></div>
+          <div class="cell"><span class="k">签退时间</span><span class="v">18:03:41</span></div>
+          <div class="cell"><span class="k">在岗时长</span><span class="v">9 小时 11 分</span></div>
+          <div class="cell"><span class="k">考勤状态</span><span class="v"><span class="tag gray">正常</span></span></div>
+        </div>
+
+        <div class="sec">
+          <div class="sec-h"><b>链上存证</b><span class="tag green" style="margin-left:auto"><i class="dot"></i>已上链</span></div>
+          <div class="cell"><span class="k">链上记录号</span><span class="v">20</span></div>
+          <div class="cell"><span class="k">区块号</span><span class="v">27</span></div>
+          <div class="cell" style="align-items:flex-start">
+            <span class="k" style="flex:none">交易哈希</span>
+            <span class="hash" style="margin-left:auto;text-align:right;max-width:200px">0x53d0c886e45416a1…</span>
+            <span class="copy">复制</span>
+          </div>
+          <div class="cell" style="align-items:flex-start">
+            <span class="k" style="flex:none">明细哈希</span>
+            <span class="hash" style="margin-left:auto;text-align:right;max-width:200px">0x9f2c4b7d18e6a03c5f91b2d47a8e6c0f3d5b9a1e7c4f8b2d6a0e3c9f5b1d7a4e</span>
+            <span class="copy">复制</span>
+          </div>
+          <div class="cell"><span class="k">上链时间</span><span class="v">2026-12-22 18:03:44</span></div>
+        </div>
+
+        <div class="verify-box">
+          <div class="verify-btn">立即核验</div>
+          <div class="verify-res">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#0A9F4E" stroke-width="2.2"><path d="M4 12.5l5 5L20 6.5"/></svg>
+            <div><b>核验通过</b>链上哈希与本地重算一致，该条考勤记录未被篡改。</div>
+          </div>
+        </div>
+
+        <div class="help-note" style="margin-top:14px">
+          说明：明细哈希由「工号 + 日期 + 签到 + 签退 + 状态」经 SHA-256 计算，任一字段被改，核验即返回失败。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ P5 个人中心 ============ -->
+  <div class="card">
+    <div class="cap"><b>P5　个人中心</b><i>/profile</i></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="me-head">
+          <div class="row">
+            <div class="avatar">张</div>
+            <div>
+              <div class="nm">张伟</div>
+              <div class="sub">工号 2026001　·　研发部　·　普通员工</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="me-stat">
+          <div><b style="color:#0A9F4E">18</b><span>本月出勤</span></div>
+          <div><b style="color:#E4702C">2</b><span>本月迟到</span></div>
+          <div><b style="color:#D6132C">1</b><span>本月缺卡</span></div>
+        </div>
+
+        <div class="sec-title">账号与帮助</div>
+        <div class="cell-group" style="margin:0 12px">
+          <div class="cell"><span class="k">我的考勤</span><span class="arrow">›</span></div>
+          <div class="cell"><span class="k">修改密码</span><span class="arrow">›</span></div>
+          <div class="cell"><span class="k">链上存证说明</span><span class="arrow">›</span></div>
+          <div class="cell"><span class="k">关于系统</span><span class="v" style="font-weight:400;color:#969799">v1.0.0</span><span class="arrow">›</span></div>
+        </div>
+
+        <div class="logout">退出登录</div>
+        <div class="help-note">退出后本地 Token 与员工信息将被清除，再次进入需重新登录。</div>
+
+        <div class="tabbar" style="margin-top:auto">
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v4.8l3.2 1.9"/></svg>打卡</div>
+          <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="4" y="4.5" width="16" height="15" rx="2.2"/><path d="M4 9.5h16M9 3v3M15 3v3"/></svg>记录</div>
+          <div class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20c0-3.5 3.2-5.8 7.2-5.8s7.2 2.3 7.2 5.8"/></svg>我的</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ P6 修改密码 ============ -->
+  <div class="card">
+    <div class="cap"><b>P6　修改密码</b><i>/password</i></div>
+    <div class="phone">
+      <div class="screen">
+        <div class="navbar"><span class="back">‹</span>修改密码</div>
+        <div class="pad">
+          <div class="cell-group">
+            <div class="cell"><span class="k" style="width:78px;flex:none">原密码</span><span class="v" style="font-weight:400;color:#C8C9CC">请输入原密码</span></div>
+            <div class="cell"><span class="k" style="width:78px;flex:none">新密码</span><span class="v" style="font-weight:400;letter-spacing:1px">••••••••</span></div>
+            <div class="cell"><span class="k" style="width:78px;flex:none">确认新密码</span><span class="v" style="font-weight:400;letter-spacing:1px">••••••••</span></div>
+          </div>
+
+          <div class="tips" style="margin:12px 2px 0">
+            新密码 6~20 位，不能与原密码相同；两次输入必须一致。
+          </div>
+
+          <div class="btn-primary" style="margin-top:20px">确认修改</div>
+
+          <div class="help-note" style="margin:16px 2px 0">
+            修改成功后需重新登录。若忘记密码，请联系人事在后台重置为默认密码 123456。
+          </div>
+
+          <div class="sec-title" style="margin:24px 2px 7px">密码强度提示</div>
+          <div style="background:#fff;border-radius:10px;padding:12px 14px;font-size:12px;color:#646566;line-height:2">
+            <div>· 仅数字　<span class="tag red" style="margin-left:6px">弱</span></div>
+            <div>· 数字 + 字母　<span class="tag orange" style="margin-left:6px">中</span></div>
+            <div>· 数字 + 字母 + 符号　<span class="tag green" style="margin-left:6px">强</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // P2 打卡按钮状态演示：签到 → 签退 → 已完成 → 复位
+  (function () {
+    var btn = document.getElementById('punchBtn');
+    var t = document.getElementById('punchT');
+    var s = document.getElementById('punchS');
+    var tag = document.getElementById('pcTag');
+    var out = document.getElementById('outTime');
+    var chain = document.getElementById('chainState');
+    var hint = document.getElementById('pcHint');
+    var step = 1;
+    btn.addEventListener('click', function () {
+      if (step === 1) {
+        t.textContent = '处理中';
+        s.textContent = '正在上链，请稍候';
+        btn.style.opacity = '.75';
+        setTimeout(function () {
+          btn.style.opacity = '1';
+          t.textContent = '已完成';
+          s.textContent = '今日打卡已完成';
+          tag.textContent = '已签退 · 已上链';
+          out.textContent = '18:03:41';
+          chain.innerHTML = '<span class="tag green"><i class="dot"></i>已上链 #27</span>';
+          hint.textContent = '在岗 9 小时 11 分　交易 0x53d0c886…';
+          step = 2;
+        }, 900);
+      } else {
+        t.textContent = '签退';
+        s.textContent = '签退后自动上链';
+        tag.textContent = '已签到 · 待存证';
+        out.textContent = '—';
+        chain.innerHTML = '<span class="tag orange"><i class="dot"></i>待存证</span>';
+        hint.textContent = '签到于 08:52:13　已工作 9 小时 11 分';
+        step = 1;
+      }
+    });
+  })();
+</script>
+</body>
+</html>

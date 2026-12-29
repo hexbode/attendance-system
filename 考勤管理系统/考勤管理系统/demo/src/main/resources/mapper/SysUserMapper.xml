@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.demo.mapper.SysUserMapper">
+    <!-- 用列别名对齐 Java 驼峰属性；application.properties 已开启驼峰映射 -->
+    <select id="selectByUsername" resultType="com.example.demo.po.SysUser">
+        SELECT u.user_id AS userId, e.emp_id AS empId, u.username,
+               u.password, u.role,
+               e.emp_no AS empNo, e.emp_name AS empName,
+               e.dept_id AS deptId, d.dept_name AS deptName,
+               e.avatar
+        FROM sys_user u
+                 LEFT JOIN employee e   ON u.emp_no  = e.emp_no
+                 LEFT JOIN department d ON e.dept_id = d.dept_id
+        WHERE u.emp_no = #{empNo}
+    </select>
+
+    <insert id="insert" parameterType="Employee">
+        INSERT INTO `sys_user` ( `emp_no`, `username`, `password`, `role`) VALUES (#{empNo}, #{empName}, '123456', 2);
+    </insert>
+
+    <!-- 员工端修改密码：只有原密码正确才会更新 -->
+    <update id="updatePassword">
+        UPDATE sys_user
+        SET password = #{newPassword}
+        WHERE user_id = #{userId} AND password = #{oldPassword}
+    </update>
+
+</mapper>

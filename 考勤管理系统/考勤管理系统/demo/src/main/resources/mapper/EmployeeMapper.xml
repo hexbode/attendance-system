@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.demo.mapper.EmployeeMapper">
+
+    <resultMap id="EmployeeWithDepartmentMap" type="Employee">
+    <!-- id配置 主键，result配置普通属性；column对应sql查询结果字段，property对应实体类属性-->
+        <id column="emp_id" property="empId"></id>
+        <result column="emp_no" property="empNo"></result>
+        <result column="emp_name" property="empName"></result>
+        <result column="sex" property="sex"></result>
+        <result column="phone" property="phone"></result>
+        <result column="dept_id" property="deptId"></result>
+        <result column="entry_date" property="entryDate"></result>
+        <result column="remark" property="remark"></result>
+        <result column="avatar" property="avatar"></result>
+    <!-- association表示一对一关联映射-->
+            <association property="department" javaType="Department">
+                <id column="dept_id" property="deptId"></id>
+                <result column="dept_name" property="deptName"></result>
+                <result column="dept_remark" property="remark"></result>
+            </association>
+    </resultMap>
+    <select id="selectById"  resultMap="EmployeeWithDepartmentMap">
+        select e.*,d.dept_name,d.remark as dept_remark
+        from employee e JOIN department d
+        on e.dept_id=d.dept_id
+        where e.emp_id = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="EmployeeWithDepartmentMap">
+        select e.*,d.dept_name,d.remark as dept_remark from employee e JOIN department d  on e.dept_id=d.dept_id
+       <where>
+            <if test="empName != null and empName != ''">
+                e.emp_name like concat('%',#{empName},'%')
+            </if>
+            <if test="deptId != null ">
+                and e.dept_id =#{deptId}
+            </if>
+            <if test="startDate != null and startDate != '' and endDate != null and endDate != '' ">
+                and entry_date between #{startDate}  and  #{endDate}
+            </if>
+       </where>
+        ORDER BY e.emp_id
+    </select>
+
+    <insert id="insert"  parameterType="Employee">
+        INSERT INTO `employee`
+            (`emp_no`, `emp_name`, `sex`, `phone`, `dept_id`, `entry_date`, `remark`,avatar)
+            VALUES
+            (#{empNo}, #{empName}, #{sex}, #{phone},#{deptId}, #{entryDate}, #{remark},#{avatar})
+    </insert>
+
+    <update id="update" parameterType="Employee">
+        UPDATE employee
+        <set>
+            <if test="empNo != null and empNo != ''">emp_no = #{empNo},</if>
+            <if test="empName != null and empName != ''">emp_name = #{empName},</if>
+            <if test="sex != null">sex = #{sex},</if>
+            <if test="phone != null and phone != ''">phone = #{phone},</if>
+            <if test="deptId != null">dept_id = #{deptId},</if>
+            <if test="entryDate != null and entryDate != ''">entry_date = #{entryDate},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+            <if test="avatar != null and avatar != ''">avatar = #{avatar},</if>
+        </set>
+        WHERE emp_id = #{empId}
+    </update>
+
+    <delete id="deleteById" >
+        delete from employee where emp_id = #{id}
+    </delete>
+
+</mapper>

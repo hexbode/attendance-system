@@ -1,0 +1,16 @@
+mysql -uroot -p123456 -e "DROP DATABASE IF EXISTS webasenodemanager;" 
+mysql -uroot -p123456 -e "create DATABASE  webasenodemanager;" 
+cd /home/x1/demo/webase/webase-node-mgr/script/
+mysql -uroot -p123456 webasenodemanager < webase-ddl.sql 
+mysql -uroot -p123456 webasenodemanager < webase-dml.sql 
+cd  /home/x1/demo/nodes/192.168.230.136
+rm -rf node*/data
+
+cd /home/x1/demo/nodes/192.168.230.136/
+bash start_all.sh 
+cd /home/x1/demo/webase/webase-node-mgr
+bash start.sh
+cd /home/x1/demo/webase/webase-sign
+bash start.sh
+cd /home/x1/demo/webase/webase-front
+bash start.sh
